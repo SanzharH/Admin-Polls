@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PollActionController;
 use App\Http\Controllers\Admin\PollController;
+use App\Http\Controllers\Admin\ShortLinkController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/admin');
@@ -42,5 +43,14 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::delete('polls/{poll}', [PollController::class, 'destroy'])->name('polls.destroy');
         Route::post('polls/{poll}/status', [PollActionController::class, 'changeStatus'])->name('polls.status');
         Route::post('polls/{poll}/copy', [PollActionController::class, 'copy'])->name('polls.copy');
+
+        // Короткие ссылки: {shortLink} ищется только среди ссылок этого опроса (scopeBindings).
+        Route::scopeBindings()->prefix('polls/{poll}/links')->name('polls.links.')->group(function (): void {
+            Route::get('/', [ShortLinkController::class, 'index'])->name('index');
+            Route::post('/', [ShortLinkController::class, 'store'])->name('store');
+            Route::post('{shortLink}/activate', [ShortLinkController::class, 'activate'])->name('activate');
+            Route::post('{shortLink}/deactivate', [ShortLinkController::class, 'deactivate'])->name('deactivate');
+            Route::delete('{shortLink}', [ShortLinkController::class, 'destroy'])->name('destroy');
+        });
     });
 });

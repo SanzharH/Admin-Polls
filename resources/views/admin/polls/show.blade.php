@@ -23,6 +23,11 @@
                     <button type="submit" class="btn btn-secondary">{{ $transition[1] }}</button>
                 </form>
             @endcan
+            @if (! $poll->trashed())
+                @can('viewAny', App\Models\ShortLink::class)
+                    <a class="btn btn-secondary" href="{{ route('admin.polls.links.index', $poll) }}">Ссылки</a>
+                @endcan
+            @endif
             @can('copy', $poll)
                 <form method="POST" action="{{ route('admin.polls.copy', $poll) }}">
                     @csrf

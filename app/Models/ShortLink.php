@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ShortLinkState;
 use Database\Factories\ShortLinkFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -73,5 +74,49 @@ class ShortLink extends Model
     public function isExpired(): bool
     {
         return $this->expires_at !== null && $this->expires_at->isPast();
+    }
+
+    /**
+     * Количество прохождений: из withCount('responses'), если он загружен.
+     */
+    public function completionsCount(): int
+    {
+        return $this->responses_count ?? $this->responses()->count();
+    }
+
+    public function isLimitReached(): bool
+    {
+        return $this->max_responses !== null && $this->completionsCount() >= $this->max_responses;
+    }
+
+    /**
+     * Сколько прохождений ещё осталось; null — лимита нет.
+     */
+    public function remainingResponses(): ?int
+    {
+        return $this->max_responses === null ? null : max(0, $this->max_responses - $this->completionsCount());
+    }
+
+    /**
+     * Конверсия «прохождения / переходы» в процентах с одним знаком; null — переходов не было.
+     */
+    public function conversionPercent(): ?string
+    {
+        $visits = $this->visits_count ?? $this->visits()->count();
+
+        return $visits === 0 ? null : number_format($this->completionsCount() / $visits * 100, 1, ',', '');
+    }
+
+    /**
+     * Состояние для списка: неактивность важнее срока, срок важнее лимита.
+     */
+    public function state(): ShortLinkState
+    {
+        return match (true) {
+            ! $this->is_active => ShortLinkState::Inactive,
+            $this->isExpired() => ShortLinkState::Expired,
+            $this->isLimitReached() => ShortLinkState::LimitReached,
+            default => ShortLinkState::Active,
+        };
     }
 }
