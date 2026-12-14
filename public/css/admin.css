@@ -150,3 +150,21 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
 .link-active { background: var(--success-bg); color: var(--success-text); }
 .link-inactive { background: #eef1f4; }
 .link-expired, .link-limit_reached { background: #fff4e5; color: #8a5300; }
+
+/* Публичное прохождение опроса */
+body.public { background: var(--bg, #f5f6f8); }
+.public-container { max-width: 720px; margin: 32px auto; padding: 0 16px; }
+.public-message { text-align: center; padding: 40px 24px; }
+.poll-description { white-space: pre-line; }
+.required { color: var(--danger); margin-left: 4px; }
+.pass-question { border: 1px solid #e3e6ea; }
+.pass-question legend { font-weight: 600; padding: 0 4px; }
+.pass-question.has-error { border-color: var(--danger); }
+.choice { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-weight: normal; cursor: pointer; }
+.choice input { width: auto; margin: 0; }
+.hint { font-size: 13px; margin: 4px 0 8px; }
+.scale { display: flex; flex-wrap: wrap; gap: 6px; }
+.scale-point { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 36px; font-weight: normal; cursor: pointer; }
+.scale-point input { width: auto; margin: 0; }
+.pass-footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 32px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }

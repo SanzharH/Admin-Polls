@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PollActionController;
 use App\Http\Controllers\Admin\PollController;
 use App\Http\Controllers\Admin\ShortLinkController;
+use App\Http\Controllers\PublicPollController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/admin');
@@ -54,3 +55,16 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         });
     });
 });
+
+/*
+|--------------------------------------------------------------------------
+| Прохождение опроса по короткой ссылке (вариант 7: 12 символов [a-f0-9])
+|--------------------------------------------------------------------------
+*/
+Route::get('{code}', [PublicPollController::class, 'show'])
+    ->where('code', '[a-f0-9]{12}')
+    ->name('public.poll');
+Route::post('{code}', [PublicPollController::class, 'submit'])
+    ->where('code', '[a-f0-9]{12}')
+    ->middleware('throttle:poll-submit')
+    ->name('public.poll.submit');
