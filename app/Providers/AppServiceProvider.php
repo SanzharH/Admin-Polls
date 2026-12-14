@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\AuditContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -16,7 +17,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Один контекст журнала на запрос/команду: actAs() должен быть виден наблюдателю.
+        $this->app->scoped(AuditContext::class);
     }
 
     /**

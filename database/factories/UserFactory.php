@@ -36,4 +36,12 @@ class UserFactory extends Factory
     {
         return $this->state(fn () => ['role' => UserRole::Analyst]);
     }
+
+    /**
+     * Служебный пользователь для фоновых действий (автозакрытие опросов).
+     */
+    public function system(): static
+    {
+        return $this->state(fn () => ['login' => 'system', 'role' => UserRole::System]);
+    }
 }

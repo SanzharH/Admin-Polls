@@ -3,13 +3,16 @@
 namespace App\Models;
 
 use App\Enums\QuestionType;
+use App\Observers\AuditObserver;
 use Database\Factories\QuestionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+#[ObservedBy(AuditObserver::class)]
 #[Fillable(['type', 'text', 'is_required', 'position', 'min_choices', 'max_choices', 'scale_max'])]
 class Question extends Model
 {

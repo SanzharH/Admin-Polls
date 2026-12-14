@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Enums\PollStatus;
+use App\Observers\AuditObserver;
 use Database\Factories\PollFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * status и created_by не входят в fillable: статус меняется только через сервис
  * с проверкой допустимых переходов, автор — только из текущего пользователя.
  */
+#[ObservedBy(AuditObserver::class)]
 #[Fillable(['category_id', 'title', 'description', 'starts_at', 'ends_at', 'auto_publish'])]
 class Poll extends Model
 {

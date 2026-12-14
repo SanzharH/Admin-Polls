@@ -17,6 +17,9 @@
         @can('viewAny', App\Models\Category::class)
             <a href="{{ route('admin.categories.index') }}" @class(['active' => request()->routeIs('admin.categories.*')])>Категории</a>
         @endcan
+        @can('viewAny', App\Models\AuditLog::class)
+            <a href="{{ route('admin.audit.index') }}" @class(['active' => request()->routeIs('admin.audit.*')])>Журнал</a>
+        @endcan
     </nav>
     <div class="user">
         <span>{{ auth()->user()->login }} ({{ auth()->user()->role->label() }})</span>

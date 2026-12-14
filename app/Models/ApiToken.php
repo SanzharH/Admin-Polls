@@ -2,14 +2,17 @@
 
 namespace App\Models;
 
+use App\Observers\AuditObserver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Bearer-токен API. В БД хранится только SHA-256 хеш.
  */
+#[ObservedBy(AuditObserver::class)]
 #[Fillable(['name'])]
 #[Hidden(['token_hash'])]
 class ApiToken extends Model

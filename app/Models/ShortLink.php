@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Enums\ShortLinkState;
+use App\Observers\AuditObserver;
 use Database\Factories\ShortLinkFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * code, poll_id, is_active не входят в fillable: код генерирует сервис,
  * активность меняется отдельными действиями.
  */
+#[ObservedBy(AuditObserver::class)]
 #[Fillable(['title', 'max_responses', 'expires_at'])]
 class ShortLink extends Model
 {
