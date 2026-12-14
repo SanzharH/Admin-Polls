@@ -12,6 +12,7 @@ use App\Models\Category;
 use App\Models\Poll;
 use App\Services\PollListService;
 use App\Services\PollService;
+use App\Services\PollStatusService;
 use App\Support\DisplayTime;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -42,13 +43,16 @@ class PollController extends Controller
         return view('admin.polls.deleted', ['polls' => $this->polls->paginateDeleted()]);
     }
 
-    public function show(Poll $poll): View
+    public function show(Poll $poll, PollStatusService $statuses): View
     {
         Gate::authorize('view', $poll);
 
         $poll->load(['category', 'questions.options'])->loadCount('responses');
 
-        return view('admin.polls.show', compact('poll'));
+        return view('admin.polls.show', [
+            'poll' => $poll,
+            'publicationProblems' => $poll->isDraft() && ! $poll->trashed() ? $statuses->publicationProblems($poll) : [],
+        ]);
     }
 
     public function create(): View

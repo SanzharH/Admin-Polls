@@ -9,12 +9,43 @@
             @can('update', $poll)
                 <a class="btn" href="{{ route('admin.polls.edit', $poll) }}">Редактировать</a>
             @endcan
+            @can('changeStatus', $poll)
+                @php
+                    $transition = match ($poll->status) {
+                        App\Enums\PollStatus::Draft => [App\Enums\PollStatus::Published, 'Опубликовать'],
+                        App\Enums\PollStatus::Published => [App\Enums\PollStatus::Closed, 'Закрыть'],
+                        App\Enums\PollStatus::Closed => [App\Enums\PollStatus::Published, 'Опубликовать снова'],
+                    };
+                @endphp
+                <form method="POST" action="{{ route('admin.polls.status', $poll) }}">
+                    @csrf
+                    <input type="hidden" name="status" value="{{ $transition[0]->value }}">
+                    <button type="submit" class="btn btn-secondary">{{ $transition[1] }}</button>
+                </form>
+            @endcan
+            @can('copy', $poll)
+                <form method="POST" action="{{ route('admin.polls.copy', $poll) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-secondary">Копировать</button>
+                </form>
+            @endcan
             <a class="btn btn-secondary" href="{{ $poll->trashed() ? route('admin.polls.deleted') : route('admin.polls.index') }}">К списку</a>
         </div>
     </div>
 
     @if ($poll->trashed())
         <div class="alert alert-error">Опрос удалён {{ App\Support\DisplayTime::format($poll->deleted_at) }}. Доступен только просмотр.</div>
+    @endif
+
+    @if ($publicationProblems !== [])
+        <div class="alert alert-error">
+            Опрос пока нельзя опубликовать:
+            <ul>
+                @foreach ($publicationProblems as $problem)
+                    <li>{{ $problem }}</li>
+                @endforeach
+            </ul>
+        </div>
     @endif
 
     <div class="card">

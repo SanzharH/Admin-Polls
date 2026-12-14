@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PollActionController;
 use App\Http\Controllers\Admin\PollController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,5 +40,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         // withTrashed: удалённый опрос можно открыть для просмотра.
         Route::get('polls/{poll}', [PollController::class, 'show'])->name('polls.show')->withTrashed();
         Route::delete('polls/{poll}', [PollController::class, 'destroy'])->name('polls.destroy');
+        Route::post('polls/{poll}/status', [PollActionController::class, 'changeStatus'])->name('polls.status');
+        Route::post('polls/{poll}/copy', [PollActionController::class, 'copy'])->name('polls.copy');
     });
 });

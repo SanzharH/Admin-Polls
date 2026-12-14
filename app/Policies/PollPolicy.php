@@ -54,9 +54,12 @@ class PollPolicy
         return $this->update($user, $poll);
     }
 
+    /**
+     * Копия удалённого опроса была бы его восстановлением — запрещено.
+     */
     public function copy(User $user, Poll $poll): bool
     {
-        return $user->isAdmin();
+        return $user->isAdmin() && ! $poll->trashed();
     }
 
     public function delete(User $user, Poll $poll): bool
