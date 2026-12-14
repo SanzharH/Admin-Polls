@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PollActionController;
 use App\Http\Controllers\Admin\PollController;
+use App\Http\Controllers\Admin\PollStatsController;
 use App\Http\Controllers\Admin\ResponseController;
 use App\Http\Controllers\Admin\ShortLinkController;
 use App\Http\Controllers\PublicPollController;
@@ -58,6 +59,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         // Ответы: просмотр и выгрузка доступны и для удалённого опроса.
         Route::get('polls/{poll}/responses', [ResponseController::class, 'index'])->name('polls.responses.index')->withTrashed();
         Route::get('polls/{poll}/responses/export', [ResponseController::class, 'export'])->name('polls.responses.export')->withTrashed();
+        Route::get('polls/{poll}/stats', [PollStatsController::class, 'show'])->name('polls.stats')->withTrashed();
         Route::scopeBindings()->group(function (): void {
             Route::post('polls/{poll}/responses/{response}/exclude', [ResponseController::class, 'exclude'])->name('polls.responses.exclude');
             Route::post('polls/{poll}/responses/{response}/include', [ResponseController::class, 'include'])->name('polls.responses.include');

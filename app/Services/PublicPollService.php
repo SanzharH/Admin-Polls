@@ -8,6 +8,7 @@ use App\Models\Poll;
 use App\Models\PollResponse;
 use App\Models\ShortLink;
 use App\Support\DisplayTime;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Доступ к опросу по короткой ссылке: проверки, учёт переходов, выдача формы.
@@ -17,17 +18,17 @@ class PublicPollService
     /**
      * Ссылка по коду вместе с опросом — включая удалённые, чтобы отличить 404 от 410.
      *
-     * @throws PollUnavailableException
+     * @throws NotFoundHttpException
      */
     public function findLink(string $code): ShortLink
     {
         $link = ShortLink::withTrashed()
-            ->with(['poll' => fn ($query) => $query->withTrashed()])
+            ->with(['poll' => fn ($query) => $query->withTrashed()->with('category')])
             ->where('code', $code)
             ->first();
 
         if ($link === null) {
-            throw PollUnavailableException::notFound();
+            throw new NotFoundHttpException;
         }
 
         return $link;
@@ -50,7 +51,7 @@ class PublicPollService
         $poll = $link->poll;
 
         if ($poll->isDraft()) {
-            throw PollUnavailableException::notFound();
+            throw new NotFoundHttpException;
         }
 
         if ($link->trashed() || $poll->trashed()) {

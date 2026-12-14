@@ -106,7 +106,7 @@ class PublicPollTest extends TestCase
         $this->poll->status = PollStatus::Draft;
         $this->poll->save();
 
-        $this->get($this->url())->assertNotFound()->assertSee('Опрос не найден');
+        $this->get($this->url())->assertNotFound()->assertSee('Страница не найдена');
     }
 
     public function test_deleted_link_or_poll_returns_410(): void
@@ -174,6 +174,8 @@ class PublicPollTest extends TestCase
     {
         $this->get($this->url())->assertOk()
             ->assertSee($this->poll->title)
+            ->assertSee($this->poll->category->title)
+            ->assertSee('Завершить опрос')
             ->assertSee($this->multiple->text)
             ->assertSee('<span class="required" title="Обязательный вопрос">*</span>', false)
             ->assertSee('Выберите от 1 до 2')

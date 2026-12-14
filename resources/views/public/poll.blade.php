@@ -4,6 +4,7 @@
 
 @section('content')
     <div class="card">
+        <p class="muted">{{ $poll->category->title }}</p>
         <h1>{{ $poll->title }}</h1>
         @if ($poll->description)
             <p class="poll-description">{{ $poll->description }}</p>
@@ -82,7 +83,7 @@
         @endforeach
 
         <div class="pass-footer">
-            <button type="submit" class="btn" data-submit>Отправить ответы</button>
+            <button type="submit" class="btn" data-submit>Завершить опрос</button>
             <span class="muted" data-submit-hint hidden>Ответьте на все обязательные вопросы, чтобы отправить форму.</span>
         </div>
     </form>

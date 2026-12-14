@@ -8,7 +8,8 @@ use RuntimeException;
 
 /**
  * Опрос по ссылке нельзя пройти. Отображается участнику отдельной страницей
- * с нужным HTTP-кодом (404, 410, 403 или 200 для «вы уже прошли»).
+ * с нужным HTTP-кодом (410, 403 или 200 для «вы уже прошли»).
+ * Для 404 по ТЗ показывается стандартная страница — см. PublicPollService.
  */
 class PollUnavailableException extends RuntimeException
 {
@@ -18,11 +19,6 @@ class PollUnavailableException extends RuntimeException
         public readonly ?string $details = null,
     ) {
         parent::__construct($title);
-    }
-
-    public static function notFound(): self
-    {
-        return new self(404, 'Опрос не найден', 'Проверьте адрес ссылки.');
     }
 
     public static function gone(): self
