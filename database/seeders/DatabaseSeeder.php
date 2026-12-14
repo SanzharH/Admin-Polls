@@ -11,6 +11,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Пользователи, категории и опросы из папки media добавляются на этапе 2.
+        $this->call([
+            UserSeeder::class,
+            CategorySeeder::class,
+            PollSeeder::class,
+        ]);
     }
 }
