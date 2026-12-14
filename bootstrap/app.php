@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureStaff;
+use App\Http\Middleware\ForbidAnalystWrites;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,6 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // авторизованный на /admin/login — в админ-панель.
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
+
+        $middleware->alias([
+            'staff' => EnsureStaff::class,
+            'analyst.readonly' => ForbidAnalystWrites::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -18,7 +18,10 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::post('login', [AuthController::class, 'login'])->name('login.attempt');
     });
 
-    Route::middleware('auth')->group(function (): void {
+    // auth — только после входа; staff — только admin/analyst;
+    // analyst.readonly — любой изменяющий запрос аналитика получает 403.
+    // Конкретные права дополнительно проверяются Policy в контроллерах.
+    Route::middleware(['auth', 'staff', 'analyst.readonly'])->group(function (): void {
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
         Route::get('/', DashboardController::class)->name('dashboard');
