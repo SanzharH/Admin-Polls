@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Poll;
+use App\Models\PollResponse;
 use App\Models\ShortLink;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route as RouteDefinition;
@@ -73,6 +74,7 @@ class AnalystMutatingRoutesTest extends TestCase
             'category' => Category::factory()->create()->id,
             'poll' => $poll->id,
             'shortLink' => ShortLink::factory()->create(['poll_id' => $poll->id])->id,
+            'response' => PollResponse::factory()->create(['poll_id' => $poll->id])->id,
         ];
     }
 }

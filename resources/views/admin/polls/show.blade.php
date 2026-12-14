@@ -23,6 +23,9 @@
                     <button type="submit" class="btn btn-secondary">{{ $transition[1] }}</button>
                 </form>
             @endcan
+            @can('viewResponses', $poll)
+                <a class="btn btn-secondary" href="{{ route('admin.polls.responses.index', $poll) }}">Ответы ({{ $poll->responses_count }})</a>
+            @endcan
             @if (! $poll->trashed())
                 @can('viewAny', App\Models\ShortLink::class)
                     <a class="btn btn-secondary" href="{{ route('admin.polls.links.index', $poll) }}">Ссылки</a>
