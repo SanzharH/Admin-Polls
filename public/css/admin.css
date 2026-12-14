@@ -132,3 +132,14 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
     .filters { grid-template-columns: 1fr 1fr; }
     .container { padding: 16px; }
 }
+
+.question { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 16px; margin: 0 0 16px; }
+.question legend { font-weight: 600; padding: 0 6px; display: flex; gap: 6px; align-items: center; }
+.question-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+.question-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+.option-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.option-row input[type=text] { flex: 1; width: auto; min-width: 0; }
+.option-row .field-error { flex-basis: 100%; }
+.checkbox { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+.form-footer { margin: 8px 0 40px; }
+@media (max-width: 900px) { .question-grid, .question-grid.three { grid-template-columns: 1fr; } }

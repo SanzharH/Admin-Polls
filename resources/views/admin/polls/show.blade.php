@@ -5,7 +5,12 @@
 @section('content')
     <div class="page-header">
         <h1>{{ $poll->title }}</h1>
-        <a class="btn btn-secondary" href="{{ $poll->trashed() ? route('admin.polls.deleted') : route('admin.polls.index') }}">К списку</a>
+        <div class="actions">
+            @can('update', $poll)
+                <a class="btn" href="{{ route('admin.polls.edit', $poll) }}">Редактировать</a>
+            @endcan
+            <a class="btn btn-secondary" href="{{ $poll->trashed() ? route('admin.polls.deleted') : route('admin.polls.index') }}">К списку</a>
+        </div>
     </div>
 
     @if ($poll->trashed())

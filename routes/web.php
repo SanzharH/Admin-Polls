@@ -32,6 +32,10 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
         Route::get('polls', [PollController::class, 'index'])->name('polls.index');
         Route::get('polls/deleted', [PollController::class, 'deleted'])->name('polls.deleted');
+        Route::get('polls/create', [PollController::class, 'create'])->name('polls.create');
+        Route::post('polls', [PollController::class, 'store'])->name('polls.store');
+        Route::get('polls/{poll}/edit', [PollController::class, 'edit'])->name('polls.edit');
+        Route::put('polls/{poll}', [PollController::class, 'update'])->name('polls.update');
         // withTrashed: удалённый опрос можно открыть для просмотра.
         Route::get('polls/{poll}', [PollController::class, 'show'])->name('polls.show')->withTrashed();
         Route::delete('polls/{poll}', [PollController::class, 'destroy'])->name('polls.destroy');

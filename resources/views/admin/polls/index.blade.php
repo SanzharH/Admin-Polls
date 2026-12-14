@@ -18,6 +18,9 @@
         <h1>Опросы</h1>
         <div class="actions">
             <a class="btn btn-secondary" href="{{ route('admin.polls.deleted') }}">Удалённые опросы</a>
+            @can('create', App\Models\Poll::class)
+                <a class="btn" href="{{ route('admin.polls.create') }}">Создать опрос</a>
+            @endcan
         </div>
     </div>
 
@@ -77,6 +80,9 @@
                         <td>{{ App\Support\DisplayTime::format($poll->created_at) }}</td>
                         <td>
                             <div class="actions">
+                                @can('update', $poll)
+                                    <a class="btn btn-secondary btn-sm" href="{{ route('admin.polls.edit', $poll) }}">Изменить</a>
+                                @endcan
                                 @can('delete', $poll)
                                     <form method="POST" action="{{ route('admin.polls.destroy', $poll) }}"
                                           onsubmit="return confirm('Удалить опрос? Короткие ссылки перестанут работать.')">
