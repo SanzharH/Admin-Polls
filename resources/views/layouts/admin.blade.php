@@ -11,6 +11,9 @@
     <a class="brand" href="{{ route('admin.dashboard') }}">Admin Polls</a>
     <nav>
         <a href="{{ route('admin.dashboard') }}" @class(['active' => request()->routeIs('admin.dashboard')])>Главная</a>
+        @can('viewAny', App\Models\Poll::class)
+            <a href="{{ route('admin.polls.index') }}" @class(['active' => request()->routeIs('admin.polls.*')])>Опросы</a>
+        @endcan
         @can('viewAny', App\Models\Category::class)
             <a href="{{ route('admin.categories.index') }}" @class(['active' => request()->routeIs('admin.categories.*')])>Категории</a>
         @endcan

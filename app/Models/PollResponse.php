@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Database\Factories\PollResponseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,6 +16,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class PollResponse extends Model
 {
+    /** @use HasFactory<PollResponseFactory> */
+    use HasFactory;
+
     /**
      * @return array<string, string>
      */

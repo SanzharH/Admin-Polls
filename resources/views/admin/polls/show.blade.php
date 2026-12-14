@@ -1,0 +1,52 @@
+@extends('layouts.admin')
+
+@section('title', $poll->title)
+
+@section('content')
+    <div class="page-header">
+        <h1>{{ $poll->title }}</h1>
+        <a class="btn btn-secondary" href="{{ $poll->trashed() ? route('admin.polls.deleted') : route('admin.polls.index') }}">К списку</a>
+    </div>
+
+    @if ($poll->trashed())
+        <div class="alert alert-error">Опрос удалён {{ App\Support\DisplayTime::format($poll->deleted_at) }}. Доступен только просмотр.</div>
+    @endif
+
+    <div class="card">
+        <dl class="details">
+            <dt>Категория</dt><dd>{{ $poll->category->title }}</dd>
+            <dt>Статус</dt><dd>@include('admin.polls._status', ['status' => $poll->status])</dd>
+            <dt>Период</dt>
+            <dd>{{ App\Support\DisplayTime::format($poll->starts_at) }} — {{ App\Support\DisplayTime::format($poll->ends_at) }}
+                <span class="muted">({{ App\Support\DisplayTime::timezone() }})</span></dd>
+            <dt>Ответов</dt><dd>{{ $poll->responses_count }}</dd>
+            <dt>Описание</dt><dd class="pre-line">{{ $poll->description }}</dd>
+        </dl>
+    </div>
+
+    <div class="card">
+        <h2>Вопросы</h2>
+        <ol class="question-list">
+            @foreach ($poll->questions as $question)
+                <li>
+                    <strong>{{ $question->text }}</strong>@if ($question->is_required) <span class="required">*</span>@endif
+                    <div class="muted">
+                        {{ $question->type->label() }}
+                        @if ($question->type === App\Enums\QuestionType::Multiple)
+                            · выбрать от {{ $question->min_choices }} до {{ $question->max_choices }}
+                        @elseif ($question->type === App\Enums\QuestionType::Scale)
+                            · от 1 до {{ $question->scale_max }}
+                        @endif
+                    </div>
+                    @if ($question->options->isNotEmpty())
+                        <ul>
+                            @foreach ($question->options as $option)
+                                <li>{{ $option->text }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </li>
+            @endforeach
+        </ol>
+    </div>
+@endsection

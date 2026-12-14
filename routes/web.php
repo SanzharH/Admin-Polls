@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PollController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/admin');
@@ -28,5 +29,11 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/', DashboardController::class)->name('dashboard');
 
         Route::resource('categories', CategoryController::class)->except('show');
+
+        Route::get('polls', [PollController::class, 'index'])->name('polls.index');
+        Route::get('polls/deleted', [PollController::class, 'deleted'])->name('polls.deleted');
+        // withTrashed: удалённый опрос можно открыть для просмотра.
+        Route::get('polls/{poll}', [PollController::class, 'show'])->name('polls.show')->withTrashed();
+        Route::delete('polls/{poll}', [PollController::class, 'destroy'])->name('polls.destroy');
     });
 });
