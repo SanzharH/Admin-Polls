@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title', 'Админ-панель') — {{ config('app.name') }}</title>
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="{{ route('admin.dashboard') }}">Admin Polls</a>
+    <nav>
+        <a href="{{ route('admin.dashboard') }}" @class(['active' => request()->routeIs('admin.dashboard')])>Главная</a>
+    </nav>
+    <div class="user">
+        <span>{{ auth()->user()->login }} ({{ auth()->user()->role->label() }})</span>
+        <form method="POST" action="{{ route('admin.logout') }}">
+            @csrf
+            <button type="submit" class="btn-link">Выйти</button>
+        </form>
+    </div>
+</header>
+
+<main class="container">
+    @include('partials.flash')
+    @yield('content')
+</main>
+
+@stack('scripts')
+</body>
+</html>
