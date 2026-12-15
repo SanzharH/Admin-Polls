@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Observers\AuditObserver;
+use Database\Factories\ApiTokenFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -17,6 +19,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Hidden(['token_hash'])]
 class ApiToken extends Model
 {
+    /** @use HasFactory<ApiTokenFactory> */
+    use HasFactory;
+
     /**
      * @return array<string, string>
      */

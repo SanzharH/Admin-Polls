@@ -33,5 +33,10 @@ class AppServiceProvider extends ServiceProvider
 
         // Не более N отправок ответов в минуту с одного IP; сверх лимита — 429.
         RateLimiter::for('poll-submit', fn (Request $request) => Limit::perMinute((int) config('polls.submit_per_minute'))->by($request->ip()));
+
+        // Лимит API считается по токену, а не по IP: middleware api.token уже положил его в запрос.
+        RateLimiter::for('api-token', fn (Request $request) => Limit::perMinute((int) config('polls.api_per_minute'))
+            ->by('api-token:'.$request->attributes->get('api_token')?->id)
+            ->response(fn () => response()->json(['message' => 'Слишком много запросов. Повторите через минуту.'], 429, [], JSON_UNESCAPED_UNICODE)));
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ApiToken;
 use App\Models\Category;
 use App\Models\Poll;
 use App\Models\PollResponse;
@@ -75,6 +76,7 @@ class AnalystMutatingRoutesTest extends TestCase
             'poll' => $poll->id,
             'shortLink' => ShortLink::factory()->create(['poll_id' => $poll->id])->id,
             'response' => PollResponse::factory()->create(['poll_id' => $poll->id])->id,
+            'apiToken' => ApiToken::factory()->create()->id,
         ];
     }
 }

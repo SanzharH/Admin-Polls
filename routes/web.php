@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ApiTokenController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -34,6 +35,10 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
         Route::get('/', DashboardController::class)->name('dashboard');
         Route::get('audit', [AuditLogController::class, 'index'])->name('audit.index');
+
+        Route::get('api-tokens', [ApiTokenController::class, 'index'])->name('api-tokens.index');
+        Route::post('api-tokens', [ApiTokenController::class, 'store'])->name('api-tokens.store');
+        Route::post('api-tokens/{apiToken}/revoke', [ApiTokenController::class, 'revoke'])->name('api-tokens.revoke');
 
         Route::resource('categories', CategoryController::class)->except('show');
 

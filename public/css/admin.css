@@ -202,3 +202,8 @@ body.public { background: var(--bg, #f5f6f8); }
 .audit-created { background: var(--success-bg); color: var(--success-text); }
 .audit-updated { background: #e8f0fe; color: #1a4fb8; }
 .audit-deleted { background: var(--error-bg); color: var(--danger); }
+
+/* API-токены */
+.inline-form { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.inline-form .form-group { flex: 1; min-width: 240px; margin-bottom: 0; }
+.inline-form .btn { margin-top: 24px; }
