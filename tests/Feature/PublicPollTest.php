@@ -10,6 +10,7 @@ use App\Models\Question;
 use App\Models\ResponseAnswer;
 use App\Models\ShortLink;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -371,5 +372,51 @@ class PublicPollTest extends TestCase
         }
 
         $this->post($this->url(), ['form_token' => 'x', 'answers' => []])->assertStatus(429)->assertSee('Слишком много отправок');
+    }
+
+    public function test_limit_check_locks_short_link_row_inside_transaction(): void
+    {
+        $this->link->forceFill(['max_responses' => 1])->save();
+        $token = $this->openForm();
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->submit($token)->assertRedirect();
+        $queries = array_column(DB::getQueryLog(), 'query');
+        DB::disableQueryLog();
+
+        // SELECT ... FOR UPDATE по строке ссылки: вторая параллельная отправка ждёт
+        // окончания транзакции первой и затем видит исчерпанный лимит.
+        $locks = array_filter($queries, fn (string $sql): bool => str_contains($sql, '`short_links`') && str_ends_with(trim($sql), 'for update'));
+        $this->assertNotEmpty($locks, 'Нет блокировки строки ссылки при отправке');
+        $this->assertSame(1, $this->link->responses()->count());
+    }
+
+    public function test_same_browser_passes_once_per_link_but_may_use_another_link(): void
+    {
+        $visitor = $this->asVisitor();
+        $this->submit($this->openForm())->assertRedirect();
+
+        $this->flushSession();
+        $this->asVisitor($visitor);
+        $this->get($this->url())->assertOk()->assertSee('Вы уже прошли этот опрос');
+
+        // Запрет действует «по одной ссылке» (п. 5 ТЗ): по другой ссылке опроса тот же браузер может пройти.
+        $other = ShortLink::factory()->create(['poll_id' => $this->poll->id]);
+        $this->get($this->url($other))->assertOk()->assertSee('name="form_token"', false);
+    }
+
+    public function test_poll_content_is_escaped_on_public_page(): void
+    {
+        $this->poll->update(['title' => '<script>alert("title")</script>', 'description' => '<img src=x onerror=alert(1)>']);
+        $this->single->options[0]->update(['text' => '<b>жирный</b>']);
+
+        $this->get($this->url())
+            ->assertOk()
+            ->assertDontSee('<script>alert("title")</script>', false)
+            ->assertDontSee('<img src=x', false)
+            ->assertDontSee('<b>жирный</b>', false)
+            ->assertSee('&lt;script&gt;', false)
+            ->assertSee('&lt;b&gt;жирный&lt;/b&gt;', false);
     }
 }

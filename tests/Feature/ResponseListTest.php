@@ -222,4 +222,16 @@ class ResponseListTest extends TestCase
         $this->artisan('polls:fake-responses', ['poll' => 999999, 'count' => 1])->assertFailed();
         $this->artisan('polls:fake-responses', ['poll' => $this->poll->id, 'count' => 'abc'])->assertFailed();
     }
+
+    public function test_free_text_answers_are_escaped_in_admin_panel(): void
+    {
+        $this->response([], [
+            ['question_id' => $this->text->id, 'question_text' => 'Отзыв', 'text_value' => '<script>alert("xss")</script>'],
+        ]);
+
+        $this->actingAs($this->admin())->get("/admin/polls/{$this->poll->id}/responses")
+            ->assertOk()
+            ->assertDontSee('<script>alert("xss")</script>', false)
+            ->assertSee('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;', false);
+    }
 }
