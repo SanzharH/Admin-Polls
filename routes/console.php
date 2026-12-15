@@ -1,8 +1,12 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+| Вариант G: автозакрытие и автопубликация опросов. Чтобы планировщик работал,
+| на сервере раз в минуту запускается `php artisan schedule:run` (cron),
+| локально — `php artisan schedule:work`.
+*/
+Schedule::command('polls:process-schedule')
+    ->everyMinute()
+    ->withoutOverlapping();

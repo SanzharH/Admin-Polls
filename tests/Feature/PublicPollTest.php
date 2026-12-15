@@ -239,6 +239,9 @@ class PublicPollTest extends TestCase
 
     public function test_too_fast_submission_is_marked_suspicious(): void
     {
+        // Время заморожено на целой секунде: иначе выдача формы и отправка, разделённые
+        // реальными миллисекундами работы теста, иногда дают 8 с вместо 7 (issued_at хранится без долей секунды).
+        $this->freezeSecond();
         $token = $this->openForm();
         $this->travel(7)->seconds(); // порог: 2 с × 4 вопроса = 8 с
 
