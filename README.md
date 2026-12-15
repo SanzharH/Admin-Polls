@@ -1,58 +1,187 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Admin Polls
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Система управления публичными опросами: админ-панель, прохождение опроса по короткой ссылке
+и REST API статистики. Выполнено по **варианту 7**.
 
-## About Laravel
+| Параметр варианта        | Значение                                                         |
+|--------------------------|------------------------------------------------------------------|
+| Код короткой ссылки      | 12 символов, `[a-f0-9]`                                          |
+| Часовой пояс             | `Asia/Bishkek` (в БД всё время хранится в UTC)                   |
+| Порог «подозрительного»  | 2 секунды на один вопрос                                         |
+| Дополнительная функция   | G. Автозакрытие и автопубликация по расписанию                   |
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Требования
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP 8.3+ (проверялось на PHP 8.5) с расширениями `pdo_mysql`, `mbstring`, `openssl`
+- Composer 2
+- MySQL 8 (проверялось на MySQL 8.4 из OSPanel)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+> **Версия Laravel.** В ТЗ указан Laravel 11 или 12. Проект написан на **Laravel 13**
+> (13.x — актуальная версия на момент выполнения, согласовано в начале работы). Используемые API
+> (маршруты, Form Request, Policy, Eloquent, планировщик) в 11–13 совпадают.
 
-## Learning Laravel
+Node.js и сборка фронтенда не нужны: стили и скрипты лежат готовыми файлами в `public/css` и `public/js`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Установка и запуск
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. Установить зависимости:
+   ```bash
+   composer install
+   ```
+2. Создать `.env` из примера и сгенерировать ключ:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+3. Создать две пустые базы (кодировка `utf8mb4`): рабочую и тестовую.
+   ```sql
+   CREATE DATABASE admin_polls CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE DATABASE admin_polls_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+   Параметры подключения (`DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`) поправить в `.env`.
+   В примере указан MySQL из OSPanel: `127.0.1.31:3306`, пользователь `root` без пароля.
+4. Создать структуру БД и заполнить данными из папки `media`:
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+5. Запустить сервер:
+   ```bash
+   php artisan serve
+   ```
+   Админ-панель: <http://localhost:8000/admin>.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+Вместо шага 4 можно загрузить готовый дамп `db-dump.sql` (то же состояние, что после `migrate:fresh --seed`):
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+mysql -h 127.0.1.31 -u root admin_polls < db-dump.sql
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Учётные записи (создаются сидером)
 
-## Contributing
+| Роль          | Логин     | Пароль         | Права                                                                 |
+|---------------|-----------|----------------|-----------------------------------------------------------------------|
+| Администратор | `admin`   | `toor`         | Полный доступ                                                         |
+| Аналитик      | `analyst` | `an@lyst-2026` | Только просмотр опросов, ответов, статистики, журнала и экспорт CSV   |
+| Система       | `system`  | случайный      | Войти нельзя. От его имени выполняются действия по расписанию         |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Пароли хранятся только в виде bcrypt-хеша.
 
-## Code of Conduct
+### Короткие ссылки после сидирования
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Сидер создаёт «Основную ссылку» для каждого опубликованного и закрытого опроса, а для первого опроса —
+ещё ссылки в разных состояниях (с лимитом, неактивную, с истёкшим сроком). Коды случайные,
+их видно на странице опроса → «Ссылки». Адрес опроса: `http://localhost:8000/<код>`.
 
-## Security Vulnerabilities
+## Тесты
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Тесты работают на отдельной базе `admin_polls_test` (задана в `phpunit.xml`), рабочая база не затрагивается.
 
-## License
+```bash
+php artisan test
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+140 feature-тестов, в том числе все обязательные сценарии из раздела «Тестирование» ТЗ.
+
+## Консольные команды
+
+| Команда                                          | Назначение                                                                                           |
+|--------------------------------------------------|------------------------------------------------------------------------------------------------------|
+| `php artisan polls:fake-responses {poll} {count}`| Сгенерировать `count` корректных случайных прохождений опроса (для проверки экспорта и статистики) |
+| `php artisan polls:process-schedule`             | Вариант G: закрыть опросы с наступившей датой окончания и опубликовать черновики с автопубликацией  |
+
+### Вариант G: планировщик
+
+Команда `polls:process-schedule` зарегистрирована в планировщике (`routes/console.php`) с запуском
+каждую минуту и `withoutOverlapping()`.
+
+- Локально планировщик запускается командой
+  ```bash
+  php artisan schedule:work
+  ```
+- На сервере — одной строкой в cron:
+  ```
+  * * * * * cd /path/to/project && php artisan schedule:run >> /dev/null 2>&1
+  ```
+
+Что делает команда:
+
+- опубликованный опрос, у которого наступила дата окончания, закрывается;
+- черновик с отметкой «Опубликовать автоматически» публикуется, когда наступает дата начала.
+  Проверки те же, что при ручной публикации. Черновик без вопросов, с неверными вопросами
+  или с уже закончившимся периодом не публикуется — команда выводит причину;
+- все изменения записываются в журнал действий от имени пользователя `system` (без IP).
+
+## REST API
+
+```http
+GET /api/polls/{poll}/stats
+Authorization: Bearer <токен>
+```
+
+Токены создаёт и отзывает администратор на странице **«API-токены»** (`/admin/api-tokens`).
+Токен показывается один раз, в БД хранится только его SHA-256 хеш.
+
+| Код | Когда                                                        |
+|-----|--------------------------------------------------------------|
+| 200 | Статистика опроса (без исключённых прохождений)              |
+| 401 | Нет токена, токен неизвестен или отозван                     |
+| 404 | Опрос не существует или удалён                               |
+| 429 | Больше 60 запросов в минуту с одним токеном                  |
+
+Пример:
+
+```bash
+curl -H "Authorization: Bearer <токен>" http://localhost:8000/api/polls/1/stats
+```
+
+```json
+{
+  "poll": { "id": 1, "title": "…", "status": "published", "responses_count": 38 },
+  "questions": [
+    { "id": 5, "type": "single", "text": "…", "answered": 38,
+      "options": [ { "id": 17, "text": "…", "count": 10, "percent": 26 } ] },
+    { "id": 6, "type": "scale", "text": "…", "answered": 35,
+      "average": 3.71, "median": 4, "distribution": { "1": 2, "2": 3 } },
+    { "id": 7, "type": "text", "text": "…", "answered": 12,
+      "latest": [ "последний ответ", "…" ] }
+  ]
+}
+```
+
+Для вопросов `multiple` формат такой же, как у `single`; процент считается от числа ответивших на вопрос,
+поэтому сумма может быть больше 100. Для `text` дополнительно отдаются 10 последних ответов (`latest`).
+
+## Фиксированные маршруты
+
+| Метод | URL                                       | Назначение            |
+|-------|-------------------------------------------|-----------------------|
+| GET   | `/admin/login`                            | Форма входа           |
+| POST  | `/admin/login`                            | Вход                  |
+| POST  | `/admin/logout`                           | Выход                 |
+| GET   | `/{code}`                                 | Страница опроса       |
+| POST  | `/{code}`                                 | Отправка ответов      |
+| GET   | `/admin/polls/{poll}/responses/export`    | Экспорт CSV           |
+| GET   | `/api/polls/{poll}/stats`                 | API статистики        |
+
+Остальные страницы админ-панели — под префиксом `/admin` (`php artisan route:list --except-vendor`).
+
+## Структура проекта
+
+| Папка                         | Что там                                                                    |
+|-------------------------------|----------------------------------------------------------------------------|
+| `app/Http/Controllers/Admin`  | Контроллеры админ-панели (тонкие: запрос → сервис → ответ)                |
+| `app/Http/Requests`           | Валидация (Form Request)                                                   |
+| `app/Policies`                | Права ролей                                                                |
+| `app/Services`                | Бизнес-логика: прохождение опроса, ссылки, статистика, копирование, экспорт, расписание |
+| `app/Observers/AuditObserver` | Централизованная запись в журнал действий                                 |
+| `app/Console/Commands`        | Консольные команды                                                         |
+| `config/polls.php`            | Параметры варианта и лимиты                                                |
+| `database/migrations`         | Структура БД                                                               |
+| `database/seeders`            | Учётные записи и данные из `media`                                         |
+
+## Документы
+
+- [`DECISIONS.md`](DECISIONS.md) — принятые решения: хранение ответов, атомарность лимита,
+  запрет повторного прохождения, расчёт процентов, поведение `ON DELETE`.
+- [`AI_USAGE.md`](AI_USAGE.md) — использование ИИ-ассистента и найденные ошибки.
+- `ERD_scheme.png` — ER-диаграмма базы (построена по фактической схеме после миграций).
+- `db-dump.sql` — дамп базы после `migrate:fresh --seed`.
